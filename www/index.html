@@ -310,7 +310,12 @@
 <body>
   <div class="remote-shell">
     <div class="status-bar" id="status">Model: 81J237M01 (IR Ready)</div>
-
+<div style="display:flex; gap:6px; justify-content:center;">
+  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('00FF')">Varian 1 (CV)</button>
+  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('04FB')">Varian 2 (PLD)</button>
+  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('40BF')">Varian 3 (Smart)</button>
+  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('807F')">Varian 4 (Alt)</button>
+</div>
     <div class="top-bar">
       <button class="btn btn-pwr" onclick="sendIR('POWER')">⏻</button>
       <button class="btn btn-in" onclick="sendIR('INPUT')">IN</button>
