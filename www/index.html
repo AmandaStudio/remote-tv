@@ -402,61 +402,51 @@
     </div>
   </div>
 
-  <script>
-    // Peta sinyal NEC IR 38kHz untuk Polytron Smart TV seri CV (81J237M01)
-    const IR_CODES = {
-      POWER: '0x00FF12ED',
-      INPUT: '0x00FF50AF',
-      SUBTITLE: '0x00FF827D',
-      EPG: '0x00FFA25D',
-      MEDIA: '0x00FF926D',
-      '1': '0x00FF08F7',
-      '2': '0x00FF8877',
-      '3': '0x00FF48B7',
-      '4': '0x00FF28D7',
-      '5': '0x00FFA857',
-      '6': '0x00FF6897',
-      '7': '0x00FF18E7',
-      '8': '0x00FF9867',
-      '9': '0x00FF58A7',
-      INFO: '0x00FF38C7',
-      '0': '0x00FFB847',
-      CH_LIST: '0x00FF7887',
-      DTV: '0x00FF42BD',
-      PLAY_PAUSE: '0x00FFC23D',
-      UP: '0x00FF06F9',
-      DOWN: '0x00FF46B9',
-      LEFT: '0x00FF16E9',
-      RIGHT: '0x00FF56A9',
-      OK: '0x00FF36C9',
-      SETTINGS: '0x00FF02FD',
-      BACK: '0x00FF22DD',
-      HOME: '0x00FF807F',
-      MUTE: '0x00FF10EF',
-      VOL_UP: '0x00FF1AE5',
-      VOL_DOWN: '0x00FF5AA5',
-      CH_UP: '0x00FF1EE1',
-      CH_DOWN: '0x00FF5EA1',
-      YOUTUBE: '0x00FFB04F',
-      PRIME: '0x00FF708F',
-      VIDIO: '0x00FFF00F',
-      MOLA: '0x00FF30CF',
-      RED: '0x00FF2AD5',
-      GREEN: '0x00FFAA55',
-      YELLOW: '0x00FF6A95',
-      BLUE: '0x00FFEA15'
-    };
+  <div class="brand-footer">
+    <b>POLYTRON</b>
+    <small>81J237M01</small>
+  </div>
+</div>
 
-    function sendIR(btn) {
-      if (navigator.vibrate) navigator.vibrate(25);
-      const code = IR_CODES[btn] || '0x00000000';
-      document.getElementById('status').textContent = btn + ' → ' + code;
+<!-- HAPUS <script> LAMA DARI SINI SAMPAI </script>, LALU TEMPEL <script> BARU DI BAWAH INI -->
+<script>
+  let currentPrefix = '00FF';
 
-      // Memanggil plugin IR Android (ConsumerIrManager) jika sudah dibungkus jadi APK
-      if (window.AndroidIR && typeof window.AndroidIR.transmit === 'function') {
-        window.AndroidIR.transmit(38000, code);
-      }
+  const CMD_BYTE = {
+    POWER: '12ED', INPUT: '50AF',
+    SUBTITLE: '827D', EPG: 'A25D', MEDIA: '926D',
+    '1': '08F7', '2': '8877', '3': '48B7',
+    '4': '28D7', '5': 'A857', '6': '6897',
+    '7': '18E7', '8': '9867', '9': '58A7',
+    INFO: '38C7', '0': 'B847', CH_LIST: '7887',
+    DTV: '42BD', PLAY_PAUSE: 'C23D',
+    UP: '06F9', DOWN: '46B9', LEFT: '16E9', RIGHT: '56A9', OK: '36C9',
+    SETTINGS: '02FD', BACK: '22DD',
+    HOME: '807F', MUTE: '10EF',
+    VOL_UP: '1AE5', VOL_DOWN: '5AA5',
+    CH_UP: '1EE1', CH_DOWN: '5EA1',
+    YOUTUBE: 'B04F', PRIME: '708F', VIDIO: 'F00F', MOLA: '30CF',
+    RED: '2AD5', GREEN: 'AA55', YELLOW: '6A95', BLUE: 'EA15'
+  };
+
+  function setMode(prefix) {
+    currentPrefix = prefix;
+    document.getElementById('status').textContent = 'Mode Aktif: Prefix 0x' + prefix;
+  }
+
+  function sendIR(btn) {
+    if (navigator.vibrate) navigator.vibrate(25);
+    const cmd = CMD_BYTE[btn] || '0000';
+    const fullHex = '0x' + currentPrefix + cmd;
+    const hasBridge = !!(window.AndroidIR && typeof window.AndroidIR.transmit === 'function');
+
+    document.getElementById('status').textContent =
+      btn + ' (' + fullHex + ') | IR: ' + (hasBridge ? 'AKTIF' : 'TIDAK TERDETEKSI');
+
+    if (hasBridge) {
+      window.AndroidIR.transmit(38000, fullHex);
     }
-  </script>
+  }
+</script>
 </body>
 </html>
