@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java JDK 17
+      - name: Setup Java JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Initialize Capacitor Project
         run: |
@@ -39,6 +39,7 @@ jobs:
 
           # 2. Buat class Java IRBridge untuk menerjemahkan Hex NEC ke pulsa IR
           JAVA_DIR="android/app/src/main/java/com/polytron/remote81j237"
+          mkdir -p $JAVA_DIR
           cat << 'EOF' > $JAVA_DIR/IRBridge.java
           package com.polytron.remote81j237;
 
@@ -70,19 +71,16 @@ jobs:
 
               private int[] necToPattern(long code) {
                   List<Integer> list = new ArrayList<>();
-                  // Header NEC: 9000us ON, 4500us OFF
                   list.add(9000);
                   list.add(4500);
-                  // 32-bit data (MSB first)
                   for (int i = 31; i >= 0; i--) {
-                      list.add(560); // Burst
+                      list.add(560);
                       if (((code >> i) & 1L) == 1L) {
-                          list.add(1690); // Bit 1
+                          list.add(1690);
                       } else {
-                          list.add(560);  // Bit 0
+                          list.add(560);
                       }
                   }
-                  // Stop bit
                   list.add(560);
                   int[] result = new int[list.size()];
                   for (int i = 0; i < list.size(); i++) {
@@ -112,14 +110,17 @@ jobs:
           }
           EOF
 
-      - name: Build Debug APK
+      - name: Configure Maven Mirror & Build Debug APK
         run: |
-          # Tambahkan mirror Google Maven Central untuk menghindari error 429
-          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' android/build.gradle
+          MIRROR='maven { url "https://googleapis.com" }'
+          sed -i "s|mavenCentral()|$MIRROR\n        mavenCentral()|g" android/build.gradle
+          if [ -f android/settings.gradle ]; then
+            sed -i "s|mavenCentral()|$MIRROR\n        mavenCentral()|g" android/settings.gradle
+          fi
 
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
