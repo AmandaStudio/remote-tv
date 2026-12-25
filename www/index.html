@@ -42,6 +42,27 @@
       border-radius: 12px;
       border: 1px solid #2a2d34;
     }
+    .variant-bar {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .variant-btn {
+      flex: 1;
+      height: 28px;
+      font-size: 10px;
+      border-radius: 8px;
+      background: #23262d;
+      border: 1px solid #353942;
+      color: #cfd3da;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .variant-btn.active {
+      background: #e50914;
+      border-color: #ff4d4d;
+      color: #ffffff;
+    }
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -309,13 +330,15 @@
 </head>
 <body>
   <div class="remote-shell">
-    <div class="status-bar" id="status">Model: 81J237M01 (IR Ready)</div>
-<div style="display:flex; gap:6px; justify-content:center;">
-  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('00FF')">Varian 1 (CV)</button>
-  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('04FB')">Varian 2 (PLD)</button>
-  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('40BF')">Varian 3 (Smart)</button>
-  <button class="btn" style="height:28px; font-size:10px;" onclick="setMode('807F')">Varian 4 (Alt)</button>
-</div>
+    <div class="status-bar" id="status">Model: 81J237M01 (Siap)</div>
+
+    <div class="variant-bar">
+      <button class="variant-btn active" id="v-00FF" onclick="setMode('00FF', this)">Varian 1</button>
+      <button class="variant-btn" id="v-04FB" onclick="setMode('04FB', this)">Varian 2</button>
+      <button class="variant-btn" id="v-40BF" onclick="setMode('40BF', this)">Varian 3</button>
+      <button class="variant-btn" id="v-807F" onclick="setMode('807F', this)">Varian 4</button>
+    </div>
+
     <div class="top-bar">
       <button class="btn btn-pwr" onclick="sendIR('POWER')">⏻</button>
       <button class="btn btn-in" onclick="sendIR('INPUT')">IN</button>
@@ -402,51 +425,46 @@
     </div>
   </div>
 
-  <div class="brand-footer">
-    <b>POLYTRON</b>
-    <small>81J237M01</small>
-  </div>
-</div>
+  <script>
+    let currentPrefix = '00FF';
 
-<!-- HAPUS <script> LAMA DARI SINI SAMPAI </script>, LALU TEMPEL <script> BARU DI BAWAH INI -->
-<script>
-  let currentPrefix = '00FF';
+    const CMD_BYTE = {
+      POWER: '12ED', INPUT: '50AF',
+      SUBTITLE: '827D', EPG: 'A25D', MEDIA: '926D',
+      '1': '08F7', '2': '8877', '3': '48B7',
+      '4': '28D7', '5': 'A857', '6': '6897',
+      '7': '18E7', '8': '9867', '9': '58A7',
+      INFO: '38C7', '0': 'B847', CH_LIST: '7887',
+      DTV: '42BD', PLAY_PAUSE: 'C23D',
+      UP: '06F9', DOWN: '46B9', LEFT: '16E9', RIGHT: '56A9', OK: '36C9',
+      SETTINGS: '02FD', BACK: '22DD',
+      HOME: '807F', MUTE: '10EF',
+      VOL_UP: '1AE5', VOL_DOWN: '5AA5',
+      CH_UP: '1EE1', CH_DOWN: '5EA1',
+      YOUTUBE: 'B04F', PRIME: '708F', VIDIO: 'F00F', MOLA: '30CF',
+      RED: '2AD5', GREEN: 'AA55', YELLOW: '6A95', BLUE: 'EA15'
+    };
 
-  const CMD_BYTE = {
-    POWER: '12ED', INPUT: '50AF',
-    SUBTITLE: '827D', EPG: 'A25D', MEDIA: '926D',
-    '1': '08F7', '2': '8877', '3': '48B7',
-    '4': '28D7', '5': 'A857', '6': '6897',
-    '7': '18E7', '8': '9867', '9': '58A7',
-    INFO: '38C7', '0': 'B847', CH_LIST: '7887',
-    DTV: '42BD', PLAY_PAUSE: 'C23D',
-    UP: '06F9', DOWN: '46B9', LEFT: '16E9', RIGHT: '56A9', OK: '36C9',
-    SETTINGS: '02FD', BACK: '22DD',
-    HOME: '807F', MUTE: '10EF',
-    VOL_UP: '1AE5', VOL_DOWN: '5AA5',
-    CH_UP: '1EE1', CH_DOWN: '5EA1',
-    YOUTUBE: 'B04F', PRIME: '708F', VIDIO: 'F00F', MOLA: '30CF',
-    RED: '2AD5', GREEN: 'AA55', YELLOW: '6A95', BLUE: 'EA15'
-  };
-
-  function setMode(prefix) {
-    currentPrefix = prefix;
-    document.getElementById('status').textContent = 'Mode Aktif: Prefix 0x' + prefix;
-  }
-
-  function sendIR(btn) {
-    if (navigator.vibrate) navigator.vibrate(25);
-    const cmd = CMD_BYTE[btn] || '0000';
-    const fullHex = '0x' + currentPrefix + cmd;
-    const hasBridge = !!(window.AndroidIR && typeof window.AndroidIR.transmit === 'function');
-
-    document.getElementById('status').textContent =
-      btn + ' (' + fullHex + ') | IR: ' + (hasBridge ? 'AKTIF' : 'TIDAK TERDETEKSI');
-
-    if (hasBridge) {
-      window.AndroidIR.transmit(38000, fullHex);
+    function setMode(prefix, el) {
+      currentPrefix = prefix;
+      document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+      if (el) el.classList.add('active');
+      document.getElementById('status').textContent = 'Mode Aktif: Prefix 0x' + prefix;
     }
-  }
-</script>
+
+    function sendIR(btn) {
+      if (navigator.vibrate) navigator.vibrate(25);
+      const cmd = CMD_BYTE[btn] || '0000';
+      const fullHex = '0x' + currentPrefix + cmd;
+      const hasBridge = !!(window.AndroidIR && typeof window.AndroidIR.transmit === 'function');
+
+      document.getElementById('status').textContent =
+        btn + ' (' + fullHex + ') | IR: ' + (hasBridge ? 'AKTIF' : 'TIDAK TERDETEKSI');
+
+      if (hasBridge) {
+        window.AndroidIR.transmit(38000, fullHex);
+      }
+    }
+  </script>
 </body>
 </html>
